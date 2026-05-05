@@ -1,0 +1,38 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: legalos
+      POSTGRES_USER: legalos
+      POSTGRES_PASSWORD: legalos
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U legalos -d legalos"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    image: node:20-alpine
+    working_dir: /app
+    volumes:
+      - ./:/app
+    command: sh -c "cd backend && npm install && node server.js"
+    environment:
+      PORT: 3001
+      DATABASE_URL: postgres://legalos:legalos@postgres:5432/legalos
+      JWT_SECRET: change-this-secret-now
+      ADMIN_EMAIL: admin@legalos.local
+      ADMIN_PASSWORD: Admin123!
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  postgres_data:

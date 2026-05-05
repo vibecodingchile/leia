@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Legal OS</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="auth-view" class="auth-shell">
+    <div class="card auth-card">
+      <h1>Legal OS</h1>
+      <p class="muted">Panel operativo de protección de datos con persistencia, autenticación y PostgreSQL.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" data-auth="login">Ingresar</button>
+        <button class="auth-tab" data-auth="register">Crear cuenta</button>
+      </div>
+      <form id="login-form" class="stack">
+        <label>Email<input name="email" type="email" required value="admin@legalos.local" /></label>
+        <label>Contraseña<input name="password" type="password" required value="Admin123!" /></label>
+        <button type="submit">Entrar</button>
+      </form>
+      <form id="register-form" class="stack hidden">
+        <label>Nombre<input name="name" required /></label>
+        <label>Email<input name="email" type="email" required /></label>
+        <label>Contraseña<input name="password" type="password" minlength="8" required /></label>
+        <button type="submit">Crear usuario</button>
+      </form>
+      <p id="auth-message" class="muted"></p>
+    </div>
+  </div>
+
+  <div id="app-view" class="hidden">
+    <header class="topbar">
+      <div>
+        <h1>Legal OS</h1>
+        <p id="tenant-subtitle">Carga...</p>
+      </div>
+      <div class="top-actions">
+        <span id="current-user" class="chip"></span>
+        <button id="logout">Salir</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <aside class="sidebar card">
+        <button class="nav-btn active" data-tab="overview">Overview</button>
+        <button class="nav-btn" data-tab="tenant">Empresa</button>
+        <button class="nav-btn" data-tab="consent">Consentimientos</button>
+        <button class="nav-btn" data-tab="requests">Solicitudes</button>
+        <button class="nav-btn" data-tab="activities">Tratamientos</button>
+        <button class="nav-btn" data-tab="vendors">Proveedores</button>
+        <button class="nav-btn" data-tab="incidents">Incidentes</button>
+        <button class="nav-btn" data-tab="documents">Documentos</button>
+        <button class="nav-btn" data-tab="chat">Asistente</button>
+      </aside>
+
+      <section class="content">
+        <section id="overview" class="tab active"><div id="overview-cards" class="grid grid-4"></div></section>
+
+        <section id="tenant" class="tab card">
+          <h2>Datos de la empresa</h2>
+          <form id="tenant-form" class="grid grid-2">
+            <label>Nombre comercial<input name="companyName" required /></label>
+            <label>Razón social<input name="legalName" required /></label>
+            <label>RUT<input name="rut" required /></label>
+            <label>Email<input name="email" type="email" required /></label>
+            <label class="full">Dirección<input name="address" required /></label>
+            <div class="full"><button type="submit">Guardar empresa</button></div>
+          </form>
+        </section>
+
+        <section id="consent" class="tab">
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Nuevo consentimiento</h2>
+              <form id="consent-form" class="stack">
+                <label>Nombre<input name="name" required /></label>
+                <label>Email<input name="email" type="email" required /></label>
+                <label class="check"><input type="checkbox" name="legalQueryResponse" checked /> Respuesta a consulta</label>
+                <label class="check"><input type="checkbox" name="marketing" /> Marketing</label>
+                <button type="submit">Guardar</button>
+              </form>
+            </div>
+            <div class="card"><h2>Listado</h2><div id="consents-list"></div></div>
+          </div>
+        </section>
+
+        <section id="requests" class="tab">
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Nueva solicitud</h2>
+              <form id="request-form" class="stack">
+                <label>Email<input name="email" type="email" required /></label>
+                <label>Tipo<select name="type"><option>Acceso</option><option>Rectificación</option><option>Cancelación</option><option>Oposición</option></select></label>
+                <label>Estado<select name="status"><option>Pendiente</option><option>En revisión</option><option>Respondida</option></select></label>
+                <label>Fecha límite<input name="dueAt" type="date" required /></label>
+                <label>Notas<textarea name="notes" rows="3"></textarea></label>
+                <button type="submit">Guardar</button>
+              </form>
+            </div>
+            <div class="card"><h2>Solicitudes</h2><div id="requests-list"></div></div>
+          </div>
+        </section>
+
+        <section id="activities" class="tab">
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Nuevo tratamiento</h2>
+              <form id="activity-form" class="stack">
+                <label>Nombre<input name="name" required /></label>
+                <label>Base legal<input name="legalBasis" required /></label>
+                <label>Nivel de riesgo<select name="riskLevel"><option>Bajo</option><option>Medio</option><option>Alto</option></select></label>
+                <label>Conservación<input name="retentionPeriod" required /></label>
+                <label>Categorías<textarea name="categories" rows="3" placeholder="Nombre, Email, Consulta"></textarea></label>
+                <button type="submit">Guardar</button>
+              </form>
+            </div>
+            <div class="card"><h2>Tratamientos</h2><div id="activities-list"></div></div>
+          </div>
+        </section>
+
+        <section id="vendors" class="tab">
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Nuevo proveedor</h2>
+              <form id="vendor-form" class="stack">
+                <label>Nombre<input name="name" required /></label>
+                <label>País<input name="country" required /></label>
+                <label>Tipo de servicio<input name="serviceType" required /></label>
+                <label class="check"><input type="checkbox" name="hasDpa" /> Tiene DPA</label>
+                <label class="check"><input type="checkbox" name="internationalTransfer" /> Transferencia internacional</label>
+                <button type="submit">Guardar</button>
+              </form>
+            </div>
+            <div class="card"><h2>Proveedores</h2><div id="vendors-list"></div></div>
+          </div>
+        </section>
+
+        <section id="incidents" class="tab">
+          <div class="grid grid-2">
+            <div class="card">
+              <h2>Nuevo incidente</h2>
+              <form id="incident-form" class="stack">
+                <label>Título<input name="title" required /></label>
+                <label>Severidad<select name="severity"><option>Baja</option><option>Media</option><option>Alta</option></select></label>
+                <label>Estado<select name="status"><option>Abierto</option><option>Mitigado</option><option>Cerrado</option></select></label>
+                <label>Descripción<textarea name="description" rows="3"></textarea></label>
+                <button type="submit">Guardar</button>
+              </form>
+            </div>
+            <div class="card"><h2>Incidentes</h2><div id="incidents-list"></div></div>
+          </div>
+        </section>
+
+        <section id="documents" class="tab">
+          <div class="grid grid-2">
+            <div class="card stack">
+              <h2>Generar documento</h2>
+              <label>Tipo
+                <select id="document-type">
+                  <option value="privacy-policy">Política de privacidad</option>
+                  <option value="terms">Términos y condiciones</option>
+                  <option value="consent-clause">Cláusula de consentimiento</option>
+                  <option value="dpa">DPA</option>
+                  <option value="arco-procedure">Procedimiento ARCO</option>
+                  <option value="breach-protocol">Protocolo de brechas</option>
+                  <option value="internal-policy">Política interna</option>
+                </select>
+              </label>
+              <button id="generate-document">Generar</button>
+              <div id="documents-list"></div>
+            </div>
+            <div class="card"><h2>Vista previa</h2><pre id="document-preview" class="preview">Genera un documento para verlo aquí.</pre></div>
+          </div>
+        </section>
+
+        <section id="chat" class="tab card">
+          <h2>Asistente de cumplimiento</h2>
+          <div id="chat-log" class="chat-box"></div>
+          <textarea id="chat-input" rows="4" placeholder="Haz una pregunta sobre consentimientos, solicitudes, proveedores o incidentes."></textarea>
+          <div class="actions"><button id="send-chat">Enviar</button></div>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
